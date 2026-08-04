@@ -2,27 +2,10 @@
 
 import Link from "next/link";
 import { useRef, type CSSProperties, type PointerEvent } from "react";
-import {
-  Braces, Globe, Smartphone, BrainCircuit, Cloud, ShieldCheck,
-  Paintbrush, Database, Compass, Cpu, Check, ArrowRight, type LucideIcon,
-} from "lucide-react";
+import { Check, ArrowRight } from "lucide-react";
 import type { Service } from "@/lib/types";
 import { useMotion } from "@/components/motion/MotionProvider";
 import { illustrations } from "./illustrations";
-
-// Small line icon per service, matched to the reference deck.
-const serviceIcons: Record<string, LucideIcon> = {
-  "software-engineering": Braces,
-  "web-development": Globe,
-  "mobile-development": Smartphone,
-  "artificial-intelligence": BrainCircuit,
-  "cloud-devops": Cloud,
-  cybersecurity: ShieldCheck,
-  "ui-ux-design": Paintbrush,
-  "data-engineering": Database,
-  consulting: Compass,
-  "managed-it": Cpu,
-};
 
 const PARTICLES = [
   { top: "16%", left: "30%", d: "0s" },
@@ -75,7 +58,6 @@ export function ServiceCard({ service, image }: { service: Service; image?: stri
   const raf = useRef(0);
   const { reducedMotion } = useMotion();
   const Illus = illustrations[service.slug];
-  const Icon = serviceIcons[service.slug] ?? Braces;
   const color = serviceColors[service.slug] ?? "#8B7CFF";
   const cardStyle = {
     ...darkBase,
@@ -150,11 +132,7 @@ export function ServiceCard({ service, image }: { service: Service; image?: stri
       <div className="svc-content relative flex flex-1 flex-col p-8">
         <span className="font-mono text-[0.78rem] text-accent">{service.index}</span>
 
-        <span className="mt-4 grid h-11 w-11 place-items-center rounded-[var(--r-sm)] border border-line-2 bg-inset text-accent">
-          <Icon size={22} strokeWidth={1.6} aria-hidden />
-        </span>
-
-        <h3 className="mt-4 line-clamp-1 max-w-[14ch] text-[length:var(--step-1)] font-semibold">{service.name}</h3>
+        <h3 className="mt-4 max-w-[16ch] text-[length:var(--step-1)] font-semibold leading-tight text-ink">{service.name}</h3>
         <p className="mt-2.5 line-clamp-3 min-h-[4rem] max-w-[42ch] text-[0.88rem] leading-[1.55] text-ink-2">{service.problem}</p>
 
         {/* Checkmark list (sub-services), capped for uniform height */}

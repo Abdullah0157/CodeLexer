@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 
 const VARIANTS = {
   full: { src: "/brand/codelexer-logo-violet.png", w: 856, h: 772 }, // full lockup, solid dark violet
-  mark: { src: "/brand/codelexer-c.png", w: 599, h: 499 }, // the dotted-C only, solid dark violet
+  mark: { src: "/brand/codelexer-c-violet.png", w: 599, h: 499 }, // the dotted-C only, solid dark violet
 } as const;
 
 /**

@@ -56,8 +56,16 @@ export function Nav() {
       >
         <Link href="/" aria-label={`${site.name} home`} className="brand-link flex items-center gap-2.5">
           <Logo variant="mark" className="brand-mark h-8" priority />
-          <span className="brand-word font-display text-[1.15rem] font-semibold tracking-[-0.01em] transition-[text-shadow] duration-300">
-            Code<span className="text-accent">Lexer</span>
+          <span
+            className="brand-word font-display text-[1.15rem] font-semibold tracking-[-0.01em] transition-[text-shadow] duration-300"
+            style={{
+              backgroundImage: "linear-gradient(92deg, var(--accent), var(--tok-kw) 60%, var(--accent-2))",
+              WebkitBackgroundClip: "text",
+              backgroundClip: "text",
+              color: "transparent",
+            }}
+          >
+            CodeLexer
           </span>
         </Link>
 

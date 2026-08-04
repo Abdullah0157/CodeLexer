@@ -46,8 +46,29 @@ export function PageHero({
           <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
             {text}
             <div className="hidden lg:block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image} alt="" className="floaty h-[300px] w-auto object-contain drop-shadow-[0_20px_60px_color-mix(in_srgb,var(--accent)_40%,transparent)]" />
+              {/* Framed panel: the raw renders are dark & blue, so we set them
+                  in a glowing violet frame and brand-tint them to integrate. */}
+              <div
+                className="relative aspect-[4/5] w-[300px] overflow-hidden rounded-[26px] border"
+                style={{
+                  borderColor: "color-mix(in srgb, var(--accent) 34%, transparent)",
+                  background: "radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 20%, transparent), #0A0B14 74%)",
+                  boxShadow: "0 40px 120px -30px var(--accent), inset 0 0 44px -16px color-mix(in srgb, var(--accent) 55%, transparent)",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={image}
+                  alt=""
+                  className="floaty absolute inset-0 h-full w-full object-contain p-3"
+                  style={{ filter: "saturate(1.15) hue-rotate(20deg) brightness(1.06)" }}
+                />
+                {/* violet wash pulls the blue art toward the brand */}
+                <span aria-hidden className="pointer-events-none absolute inset-0"
+                  style={{ background: "linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--accent) 26%, transparent))", mixBlendMode: "screen" }} />
+                <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[26px]"
+                  style={{ boxShadow: "inset 0 0 1px 1px rgba(255,255,255,0.08)" }} />
+              </div>
             </div>
           </div>
         ) : (
