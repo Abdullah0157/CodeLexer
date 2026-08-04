@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import { site } from "@/content/site";
@@ -17,6 +18,8 @@ import { Logo } from "./Logo";
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const isActive = (href: string) => href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -46,13 +49,14 @@ export function Nav() {
           : "border-transparent bg-transparent"
       )}
     >
+      {scrolled ? <span aria-hidden className="nav-underglow" /> : null}
       <nav
         aria-label="Primary"
         className="mx-auto flex max-w-[var(--container)] items-center justify-between gap-4 px-[clamp(18px,4vw,40px)] py-3"
       >
-        <Link href="/" aria-label={`${site.name} home`} className="flex items-center gap-2.5">
-          <Logo variant="mark" className="h-8" priority />
-          <span className="font-display text-[1.15rem] font-semibold tracking-[-0.01em]">
+        <Link href="/" aria-label={`${site.name} home`} className="brand-link flex items-center gap-2.5">
+          <Logo variant="mark" className="brand-mark h-8" priority />
+          <span className="brand-word font-display text-[1.15rem] font-semibold tracking-[-0.01em] transition-[text-shadow] duration-300">
             Code<span className="text-accent">Lexer</span>
           </span>
         </Link>
@@ -62,7 +66,8 @@ export function Nav() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="font-mono text-[0.82rem] text-ink-2 transition-colors hover:text-ink"
+                data-active={isActive(item.href)}
+                className="nav-link font-mono text-[0.82rem] text-ink-2"
               >
                 {item.label}
               </Link>

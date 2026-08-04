@@ -51,7 +51,7 @@ function Lu({ name, size = 20 }: { name: string; size?: number }) {
   return <C size={size} strokeWidth={1.8} />;
 }
 
-function CapCard({ name, i }: { name: string; i: number }) {
+function CapCard({ name, desc, i }: { name: string; desc?: string; i: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const raf = useRef(0);
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -96,6 +96,7 @@ function CapCard({ name, i }: { name: string; i: number }) {
           <Lu name={resolveIcon(name)} size={22} />
         </span>
         <h3 className="mt-5 text-[length:var(--step-1)] font-semibold text-ink">{name}</h3>
+        {desc ? <p className="mt-2 text-[0.9rem] leading-relaxed text-ink-2">{desc}</p> : null}
         <span className="mt-auto pt-5 inline-flex items-center gap-1.5 font-mono text-[0.72rem] text-ink-3 transition-colors group-hover:text-accent">
           Explore <Lucide.ArrowUpRight size={13} />
         </span>
@@ -104,11 +105,11 @@ function CapCard({ name, i }: { name: string; i: number }) {
   );
 }
 
-export function CapabilityGrid({ items }: { items: { name: string }[] }) {
+export function CapabilityGrid({ items }: { items: { name: string; desc?: string }[] }) {
   return (
     <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" style={darkScope}>
       {items.map((s, i) => (
-        <CapCard key={s.name} name={s.name} i={i} />
+        <CapCard key={s.name} name={s.name} desc={s.desc} i={i} />
       ))}
     </div>
   );

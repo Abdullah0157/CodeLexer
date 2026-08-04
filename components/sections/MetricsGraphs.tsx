@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion } from "framer-motion";
-import { Factory, Globe, Cpu, type LucideIcon } from "lucide-react";
+import { Factory, Globe, Cpu, Layers, type LucideIcon } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 
@@ -38,7 +38,9 @@ function CountUp({ value, duration = DRAW, ease = "cubic" }: { value: string; du
         const tick = (t: number) => {
           const p = Math.min((t - t0) / (duration * 1000), 1);
           const eased = ease === "linear" ? p : 1 - Math.pow(1 - p, 3);
-          setDisp(`${prefix}${(target * eased).toFixed(decimals)}${suffix}`);
+          const cur = target * eased;
+          const shown = decimals === 0 ? Math.round(cur).toLocaleString("en-US") : cur.toFixed(decimals);
+          setDisp(`${prefix}${shown}${suffix}`);
           if (p < 1) requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
@@ -170,7 +172,24 @@ export function MetricsGraphs() {
         </div>
 
         <div className="mt-7 grid items-center gap-8 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)]">
-          <Reveal><RadialGauge /></Reveal>
+          <Reveal>
+            <div className="flex flex-col items-center gap-6">
+              <RadialGauge />
+              {/* Featured company scale */}
+              <div className="w-full max-w-[240px] rounded-[var(--r-xl)] border border-line bg-[color-mix(in_srgb,white_4%,transparent)] px-6 py-5 text-center">
+                <div className="flex items-center justify-center gap-2">
+                  <span className="grid h-7 w-7 place-items-center rounded-[8px]"
+                    style={{ background: "color-mix(in srgb, var(--accent) 16%, transparent)", boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent)" }}>
+                    <Layers size={15} className="text-accent" aria-hidden />
+                  </span>
+                  <span className="grad-ink font-display text-[length:var(--step-3)] font-semibold leading-none tabular">
+                    <CountUp value="5,000+" ease="linear" duration={DRAW} />
+                  </span>
+                </div>
+                <p className="mt-2 font-mono text-[0.66rem] uppercase tracking-[0.1em] text-ink-3">Projects delivered</p>
+              </div>
+            </div>
+          </Reveal>
           <Reveal delay={100}>
             <div className="rounded-[var(--r-xl)] border border-line bg-[color-mix(in_srgb,white_3%,transparent)] p-5">
               <GrowthChart />

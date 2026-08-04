@@ -16,6 +16,8 @@ import { ProcessJourney } from "@/components/sections/ProcessJourney";
 import { caseStudies } from "@/content/work";
 import { serviceImageMap } from "@/lib/serviceImages";
 import { CapabilityGrid, StackShowcase } from "@/components/services/ServiceSections";
+import { serviceDetail } from "@/content/serviceDetail";
+import { IndustryStats, ChallengeCards, ArchitectureFlow } from "@/components/industries/IndustrySections";
 
 // Pre-render all ten hubs at build time.
 export function generateStaticParams() {
@@ -53,6 +55,7 @@ export default async function ServicePage({
   if (!s) notFound();
 
   const proof = caseStudies.filter((c) => c.services.includes(s.name));
+  const detail = serviceDetail[s.slug];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -93,15 +96,24 @@ export default async function ServicePage({
         </div>
       </PageHero>
 
+      {/* Stats band, the numbers up front */}
+      {detail ? <IndustryStats stats={detail.stats} /> : null}
+
       {/* What we build */}
       <section id="capabilities" className="border-t border-line py-[clamp(48px,8vh,88px)]">
         <Container>
           <Reveal>
             <SectionHeader index="01" eyebrow="What we build" title="The full capability, not a menu." />
           </Reveal>
-          <CapabilityGrid items={s.subServices} />
+          <CapabilityGrid items={detail?.capabilities ?? s.subServices} />
         </Container>
       </section>
+
+      {/* Challenges, the hard parts and how we take them on */}
+      {detail ? <ChallengeCards pressures={detail.pressures} approach={detail.approach} /> : null}
+
+      {/* Interactive architecture */}
+      {detail ? <ArchitectureFlow nodes={detail.architecture} /> : null}
 
       {/* Stack */}
       <section className="border-t border-line py-[clamp(48px,8vh,88px)]">
