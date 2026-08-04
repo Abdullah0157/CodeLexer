@@ -1,0 +1,123 @@
+/* ============================================================
+   CodeLexer, Design Tokens (source of truth)
+   Volume II §01. Every colour, size, duration and layer derives
+   from here. Components reference these via Tailwind's @theme map
+   (see globals.css) or var() directly. Never hard-code a hex.
+   ============================================================ */
+
+:root {
+  /*, Neutrals: blue-biased, never pure grey (dark default), */
+  --bg:        #08090C;
+  --bg-1:      #0C0E13;
+  --bg-2:      #12151B;
+  --bg-3:      #171B23;
+
+  --ink:       #EEF1F6;
+  --ink-2:     #A7B0BF;
+  --ink-3:     #838C9C;
+
+  /*, Signal: one accent does the persuading, */
+  --accent:    #8B7CFF;
+  --accent-2:  #6E56F0;
+  --accent-ink:#E4DEFF;
+  --glow:      rgba(139, 124, 255, .16);
+
+  /*, Hairlines (the primary separator), */
+  --line:      rgba(255, 255, 255, .08);
+  --line-2:    rgba(255, 255, 255, .14);
+
+  /*, Syntax token palette: code / chips ONLY, never backgrounds, */
+  --tok-fn:    #8B7CFF;
+  --tok-str:   #7EE0B8;
+  --tok-num:   #E8B266;
+  --tok-kw:    #E07CC8;
+  --tok-op:    #6B7482;
+
+  /*, Semantic status (separate from accent), */
+  --ok:        #57D9A3;
+  --warn:      #E8B266;
+  --crit:      #F0868B;
+
+  /*, Type families, */
+  --f-display: "SF Pro Display", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-body:    system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --f-mono:    ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+  /*, Fluid type scale (ratio ≈ 1.28), */
+  --step--1: clamp(.78rem, .76rem + .1vw, .84rem);
+  --step-0:  clamp(.94rem, .9rem + .2vw, 1rem);
+  --step-1:  clamp(1.12rem, 1.05rem + .35vw, 1.3rem);
+  --step-2:  clamp(1.4rem, 1.25rem + .7vw, 1.85rem);
+  --step-3:  clamp(1.9rem, 1.55rem + 1.6vw, 3rem);
+  --step-4:  clamp(2.6rem, 1.9rem + 3.2vw, 5rem);
+  --step-5:  clamp(3.4rem, 2.2rem + 5.4vw, 7.5rem);
+
+  /*, Spacing (4px base), */
+  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;  --space-4: 16px;
+  --space-6: 24px;  --space-8: 32px;  --space-12: 48px; --space-16: 64px;
+  --space-24: 96px; --space-30: 120px;
+
+  /*, Radius, */
+  --r-chip: 7px;  --r-sm: 11px; --r-card: 14px; --r-lg: 16px; --r-xl: 18px;
+
+  /*, Layout, */
+  --container: 1180px;
+  --reading:   720px;
+  --rail:      56px;
+
+  /*, Motion, */
+  --ease-expo: cubic-bezier(.2, .7, .2, 1);
+  --spring:    cubic-bezier(.34, 1.56, .64, 1);
+  --dur-fast:  180ms;
+  --dur-base:  500ms;
+  --dur-slow:  700ms;
+
+  /*, Elevation (light, not weight), */
+  --e1: inset 0 1px 0 rgba(255, 255, 255, .06);
+  --e2: 0 30px 80px -50px var(--accent);
+
+  /*, z-index layers, */
+  --z-nav: 40; --z-drawer: 60; --z-modal: 80; --z-toast: 90; --z-cursor: 100;
+
+  color-scheme: dark;
+}
+
+/*, Light theme: OS preference (only when no explicit toggle), */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) { color-scheme: light; }
+  :root:not([data-theme]) {
+    --bg: #FBFBFD; --bg-1: #FFFFFF; --bg-2: #F4F5F8; --bg-3: #EEF0F5;
+    --ink: #0B0D12; --ink-2: #454B57; --ink-3: #5F6773;
+    --accent: #6E56F0; --accent-2: #5842D8; --accent-ink: #2A1E6B;
+    --glow: rgba(110, 86, 240, .12);
+    --line: rgba(11, 13, 18, .10); --line-2: rgba(11, 13, 18, .18);
+    --tok-fn: #6E56F0; --tok-str: #0E9E6E; --tok-num: #B8791F; --tok-kw: #C74DA8; --tok-op: #9AA2AF;
+    --ok: #0E9E6E; --warn: #B8791F; --crit: #D64550;
+    --e1: inset 0 1px 0 rgba(255, 255, 255, .7);
+  }
+}
+
+/*, Explicit toggle wins over the media query in both directions, */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FBFBFD; --bg-1: #FFFFFF; --bg-2: #F4F5F8; --bg-3: #EEF0F5;
+  --ink: #0B0D12; --ink-2: #454B57; --ink-3: #5F6773;
+  --accent: #6E56F0; --accent-2: #5842D8; --accent-ink: #2A1E6B;
+  --glow: rgba(110, 86, 240, .12);
+  --line: rgba(11, 13, 18, .10); --line-2: rgba(11, 13, 18, .18);
+  --tok-fn: #6E56F0; --tok-str: #0E9E6E; --tok-num: #B8791F; --tok-kw: #C74DA8; --tok-op: #9AA2AF;
+  --ok: #0E9E6E; --warn: #B8791F; --crit: #D64550;
+  --e1: inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #08090C; --bg-1: #0C0E13; --bg-2: #12151B; --bg-3: #171B23;
+  --ink: #EEF1F6; --ink-2: #A7B0BF; --ink-3: #838C9C;
+  --accent: #8B7CFF; --accent-2: #6E56F0; --accent-ink: #E4DEFF;
+  --glow: rgba(139, 124, 255, .16);
+  --line: rgba(255, 255, 255, .08); --line-2: rgba(255, 255, 255, .14);
+  --tok-fn: #8B7CFF; --tok-str: #7EE0B8; --tok-num: #E8B266; --tok-kw: #E07CC8; --tok-op: #6B7482;
+  --ok: #57D9A3; --warn: #E8B266; --crit: #F0868B;
+  --e1: inset 0 1px 0 rgba(255, 255, 255, .06);
+}

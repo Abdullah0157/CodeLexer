@@ -1,0 +1,283 @@
+export type Solution = { name: string; icon: string; desc: string };
+
+export type IndustryPage = {
+  headline: string;
+  statLine: string;
+  stats: { value: string; label: string }[];
+  solutions: Solution[];
+  architecture: string[];
+  tech: string[];
+  security: string[];
+  related: string[];
+};
+
+/**
+ * Rich per-industry page data. Metrics are framed as targets/capabilities
+ *, not fabricated client results.
+ */
+export const industryPages: Record<string, IndustryPage> = {
+  "ai-companies": {
+    headline: "Ship models to production, not notebooks.",
+    statLine: "Models serving predictions in the real world",
+    stats: [
+      { value: "10x", label: "Faster to production" },
+      { value: "99.9%", label: "Inference uptime target" },
+      { value: "<100ms", label: "p95 latency target" },
+      { value: "24/7", label: "Model monitoring" },
+    ],
+    solutions: [
+      { name: "Inference Services", icon: "Server", desc: "Typed, autoscaling APIs around your models" },
+      { name: "MLOps Pipelines", icon: "GitBranch", desc: "Training, eval, deploy and rollback, automated" },
+      { name: "Drift Monitoring", icon: "Activity", desc: "Catch data and model drift before users do" },
+      { name: "Feature Stores", icon: "Database", desc: "Consistent features across train and serve" },
+      { name: "Cost Optimisation", icon: "Coins", desc: "Right-sized GPUs and caching for unit economics" },
+      { name: "Eval Harness", icon: "TestTube", desc: "Automated evaluation and safety guardrails" },
+    ],
+    architecture: ["Client", "API Gateway", "Feature Store", "Model Server", "Inference", "Monitoring", "Feedback Loop"],
+    tech: ["PyTorch", "TensorFlow", "Python", "Ray", "Kubernetes", "Docker", "Redis", "AWS", "MLflow"],
+    security: ["SOC 2 aligned", "Encryption at rest & transit", "Access controls", "Audit logging", "Model versioning", "PII handling", "Rate limiting"],
+    related: ["fintech", "healthcare", "enterprise"],
+  },
+  fintech: {
+    headline: "Real-time money movement, correct and auditable.",
+    statLine: "Transactions processed with zero tolerance for error",
+    stats: [
+      { value: "99.99%", label: "Availability target" },
+      { value: "<50ms", label: "Transaction latency" },
+      { value: "100%", label: "Audit coverage" },
+      { value: "0", label: "Trust assumptions" },
+    ],
+    solutions: [
+      { name: "Payments Engine", icon: "CreditCard", desc: "Idempotent, reconcilable money movement" },
+      { name: "Ledger & Reconciliation", icon: "BookOpen", desc: "Double-entry, provable balances" },
+      { name: "Fraud & Risk", icon: "ShieldAlert", desc: "Real-time scoring and rules" },
+      { name: "KYC / Onboarding", icon: "UserCheck", desc: "Compliant identity and verification" },
+      { name: "Zero-Trust Access", icon: "Lock", desc: "Least-privilege across every service" },
+      { name: "Reg Reporting", icon: "FileText", desc: "Audit-ready reporting, controls in code" },
+    ],
+    architecture: ["Client", "API Gateway", "Auth / Zero-Trust", "Payments Engine", "Ledger", "Risk Engine", "Reporting"],
+    tech: ["NestJS", "PostgreSQL", "Kafka", "Redis", "Kubernetes", "Stripe", "Vault", "AWS", "Terraform"],
+    security: ["PCI-DSS aligned", "SOC 2 aligned", "Zero-trust architecture", "End-to-end encryption", "MFA & SSO", "Immutable audit logs", "Key management (HSM)"],
+    related: ["ai-companies", "enterprise", "fortune-500"],
+  },
+  healthcare: {
+    headline: "Clinical-grade platforms, built safe by default.",
+    statLine: "Patient data protected, interoperable, always available",
+    stats: [
+      { value: "99.99%", label: "Uptime target" },
+      { value: "100%", label: "Encrypted records" },
+      { value: "HL7", label: "FHIR-native" },
+      { value: "24/7", label: "Availability" },
+    ],
+    solutions: [
+      { name: "Patient Portals", icon: "HeartPulse", desc: "Secure access to records and care" },
+      { name: "FHIR Integration", icon: "Share2", desc: "Interop with EHRs and devices" },
+      { name: "Scheduling", icon: "CalendarCheck", desc: "Appointments, reminders, capacity" },
+      { name: "Telehealth", icon: "Video", desc: "Compliant video and messaging" },
+      { name: "Clinical Data", icon: "Database", desc: "Encrypted, audited, access-controlled" },
+      { name: "Consent & Privacy", icon: "ShieldCheck", desc: "HIPAA/GDPR consent flows" },
+    ],
+    architecture: ["Patient", "App", "API Gateway", "Auth & Consent", "FHIR Layer", "Clinical Store", "EHR / Devices"],
+    tech: ["Next.js", "TypeScript", "PostgreSQL", "FHIR", "Redis", "Kubernetes", "AWS", "Docker", "OpenAI"],
+    security: ["HIPAA-aware", "GDPR-ready", "PHI encryption", "Consent management", "MFA & SSO", "Audit trails", "Role-based access"],
+    related: ["fintech", "government", "ai-companies"],
+  },
+  manufacturing: {
+    headline: "Bridge the floor and the cloud, without stopping the line.",
+    statLine: "OT and IT, connected and observable",
+    stats: [
+      { value: "99.9%", label: "Line uptime target" },
+      { value: "10k+", label: "Devices per site" },
+      { value: "<1s", label: "Telemetry latency" },
+      { value: "24/7", label: "Monitoring" },
+    ],
+    solutions: [
+      { name: "OT/IT Bridge", icon: "Network", desc: "Connect the floor to the cloud, safely" },
+      { name: "IoT Ingestion", icon: "Cpu", desc: "High-volume device telemetry" },
+      { name: "Edge Compute", icon: "HardDrive", desc: "Offline-resilient processing" },
+      { name: "ERP Integration", icon: "Boxes", desc: "Tame the ERP sprawl" },
+      { name: "Digital Twin", icon: "Layers", desc: "Model the line in software" },
+      { name: "Predictive Maintenance", icon: "Wrench", desc: "Fix before it fails" },
+    ],
+    architecture: ["Sensors", "Edge Gateway", "IoT Ingestion", "Stream Processing", "Data Lake", "ERP / MES", "Dashboards"],
+    tech: ["Python", "MQTT", "Kafka", "TimescaleDB", "Kubernetes", "Docker", "Grafana", "AWS", "Node.js"],
+    security: ["OT/IT segmentation", "Device identity", "Encryption in transit", "Zero-trust access", "Audit logging", "Secure edge", "Patch management"],
+    related: ["enterprise", "fortune-500", "ai-companies"],
+  },
+  enterprise: {
+    headline: "Modernise the systems the business runs on, with zero downtime.",
+    statLine: "Legacy transformed into an asset, incrementally",
+    stats: [
+      { value: "0", label: "Downtime cutovers" },
+      { value: "99.99%", label: "Availability target" },
+      { value: "3x", label: "Faster delivery" },
+      { value: "100%", label: "Test coverage goal" },
+    ],
+    solutions: [
+      { name: "Strangler Migration", icon: "Workflow", desc: "Replace the monolith incrementally" },
+      { name: "Service Decomposition", icon: "Boxes", desc: "Clear contracts, independent deploys" },
+      { name: "API Platform", icon: "Server", desc: "One front door for every consumer" },
+      { name: "Data Migration", icon: "Database", desc: "Move data with integrity, live" },
+      { name: "CI/CD Platform", icon: "GitBranch", desc: "Ship continuously through the change" },
+      { name: "Observability", icon: "Activity", desc: "See everything, in production" },
+    ],
+    architecture: ["Client", "API Gateway", "Legacy Adapter", "New Services", "Message Bus", "Data Layer", "Observability"],
+    tech: ["Java", "NestJS", "Kubernetes", "Kafka", "PostgreSQL", "Terraform", "Docker", "AWS", "Datadog"],
+    security: ["SOC 2 aligned", "Zero-trust access", "SSO & MFA", "Secrets management", "Audit logging", "Encryption", "DR & backups"],
+    related: ["fortune-500", "fintech", "manufacturing"],
+  },
+  government: {
+    headline: "Secure, accessible, auditable, to standard.",
+    statLine: "Public services engineered for every citizen",
+    stats: [
+      { value: "AA+", label: "WCAG accessibility" },
+      { value: "99.99%", label: "Availability target" },
+      { value: "100%", label: "Audit coverage" },
+      { value: "508", label: "Section compliant" },
+    ],
+    solutions: [
+      { name: "Citizen Portals", icon: "Users", desc: "Accessible services for everyone" },
+      { name: "Identity & SSO", icon: "IdCard", desc: "Secure, federated access" },
+      { name: "Case Management", icon: "FolderKanban", desc: "Workflow for public programs" },
+      { name: "Accessibility", icon: "Accessibility", desc: "508 & WCAG 2.2 by default" },
+      { name: "Audit & Compliance", icon: "FileCheck", desc: "Provable, documented controls" },
+      { name: "Secure Hosting", icon: "ShieldCheck", desc: "FedRAMP/NIST-aligned infra" },
+    ],
+    architecture: ["Citizen", "Portal", "Identity / SSO", "API Gateway", "Case Services", "Records Store", "Audit & Reporting"],
+    tech: ["Next.js", "TypeScript", "PostgreSQL", "Kubernetes", "Terraform", "AWS GovCloud", "Docker", "Redis", "Keycloak"],
+    security: ["Section 508", "FedRAMP-aligned", "NIST 800-53", "WCAG 2.2 AA+", "SSO & MFA", "Immutable audit logs", "Encryption"],
+    related: ["healthcare", "education", "fortune-500"],
+  },
+  education: {
+    headline: "Digital learning platforms that scale to millions of learners.",
+    statLine: "Students connected worldwide",
+    stats: [
+      { value: "100k+", label: "Concurrent learners" },
+      { value: "99.99%", label: "Availability target" },
+      { value: "AA+", label: "WCAG accessible" },
+      { value: "24/7", label: "Learning platform" },
+    ],
+    solutions: [
+      { name: "Student Portal", icon: "GraduationCap", desc: "One home for every learner" },
+      { name: "Adaptive Learning", icon: "Brain", desc: "AI-personalised learning paths" },
+      { name: "Virtual Classrooms", icon: "Video", desc: "Live and async at scale" },
+      { name: "Student Analytics", icon: "LineChart", desc: "Insight into outcomes" },
+      { name: "LMS Integration", icon: "Plug", desc: "LTI and SIS, connected" },
+      { name: "Assessment Platform", icon: "ClipboardCheck", desc: "Exams that scale on peak days" },
+    ],
+    architecture: ["Student", "App", "API Gateway", "Auth", "Learning Engine", "AI Recommendation", "Analytics", "Teacher Dashboard"],
+    tech: ["Next.js", "React", "Node.js", "PostgreSQL", "Redis", "OpenAI", "AWS", "Docker", "Kubernetes"],
+    security: ["WCAG 2.2 AA+", "GDPR-ready", "FERPA-aware", "SSO & MFA", "Encryption", "Audit logs", "Role-based access"],
+    related: ["government", "healthcare", "startups"],
+  },
+  "real-estate": {
+    headline: "High-integrity transactions and trustworthy data.",
+    statLine: "Listings, deals and data, at scale",
+    stats: [
+      { value: "99.99%", label: "Availability target" },
+      { value: "<200ms", label: "Search latency" },
+      { value: "100%", label: "Transaction integrity" },
+      { value: "10M+", label: "Listings scale" },
+    ],
+    solutions: [
+      { name: "Listings Platform", icon: "Building2", desc: "Fast search over live inventory" },
+      { name: "Transaction Flows", icon: "FileSignature", desc: "High-integrity deal pipelines" },
+      { name: "Geospatial / GIS", icon: "MapPinned", desc: "Map and location at scale" },
+      { name: "CRM Integration", icon: "Users", desc: "Agents and leads, connected" },
+      { name: "Data Lake", icon: "Database", desc: "Unify listing and market data" },
+      { name: "Payments & Escrow", icon: "Wallet", desc: "Secure money movement" },
+    ],
+    architecture: ["Client", "API Gateway", "Search / GIS", "Listings Service", "Transaction Engine", "Data Lake", "CRM"],
+    tech: ["Next.js", "TypeScript", "PostgreSQL", "Elasticsearch", "PostGIS", "Redis", "AWS", "Docker", "Stripe"],
+    security: ["Transaction integrity", "Encryption", "SSO & MFA", "Audit logging", "Access controls", "PII handling", "Backups & DR"],
+    related: ["fintech", "e-commerce", "enterprise"],
+  },
+  "e-commerce": {
+    headline: "Sub-second storefronts that hold under peak.",
+    statLine: "Every hundred milliseconds is revenue",
+    stats: [
+      { value: "<1s", label: "Page load target" },
+      { value: "99.99%", label: "Peak availability" },
+      { value: "10x", label: "Flash-sale headroom" },
+      { value: "100%", label: "Checkout integrity" },
+    ],
+    solutions: [
+      { name: "Storefront", icon: "ShoppingBag", desc: "Edge-rendered, sub-second" },
+      { name: "Checkout & Payments", icon: "CreditCard", desc: "Resilient, correct, fast" },
+      { name: "Inventory Engine", icon: "Package", desc: "Consistent stock under load" },
+      { name: "Search & Merch", icon: "Search", desc: "Relevance that converts" },
+      { name: "CDN & Edge", icon: "Globe", desc: "Cache close to the customer" },
+      { name: "Analytics", icon: "LineChart", desc: "Funnel and performance insight" },
+    ],
+    architecture: ["Shopper", "CDN / Edge", "Storefront", "API Gateway", "Cart & Checkout", "Inventory", "Payments"],
+    tech: ["Next.js", "TypeScript", "Redis", "PostgreSQL", "Stripe", "Cloudflare", "Kubernetes", "AWS", "Elasticsearch"],
+    security: ["PCI-DSS aligned", "Encryption", "Bot & fraud protection", "SSO & MFA", "Audit logging", "Rate limiting", "DDoS protection"],
+    related: ["fintech", "real-estate", "scaleups"],
+  },
+  startups: {
+    headline: "From zero to shipped, in weeks, not quarters.",
+    statLine: "Speed to market without the tech-debt hangover",
+    stats: [
+      { value: "6wk", label: "To first launch" },
+      { value: "10x", label: "Lower infra burn" },
+      { value: "99.9%", label: "Uptime target" },
+      { value: "100%", label: "Ready to scale" },
+    ],
+    solutions: [
+      { name: "MVP Delivery", icon: "Rocket", desc: "Ship the right thing, fast" },
+      { name: "Serverless Infra", icon: "Cloud", desc: "Low burn, auto-scale" },
+      { name: "Auth & Billing", icon: "CreditCard", desc: "The boring parts, done right" },
+      { name: "Design System", icon: "PenTool", desc: "A product that looks funded" },
+      { name: "Analytics", icon: "LineChart", desc: "Know what users do" },
+      { name: "Scale-Ready Arch", icon: "TrendingUp", desc: "No rewrite at Series A" },
+    ],
+    architecture: ["User", "Web / Mobile", "Edge Functions", "Auth", "Core API", "Managed DB", "Analytics"],
+    tech: ["Next.js", "TypeScript", "Serverless", "PostgreSQL", "Stripe", "Vercel", "Supabase", "Redis", "OpenAI"],
+    security: ["Encryption", "SSO & MFA", "Managed secrets", "Audit logging", "Backups", "Rate limiting", "Least privilege"],
+    related: ["scaleups", "e-commerce", "ai-companies"],
+  },
+  scaleups: {
+    headline: "Pay down tech debt and keep shipping, no roadmap freeze.",
+    statLine: "Growth the codebase can keep up with",
+    stats: [
+      { value: "3x", label: "Delivery velocity" },
+      { value: "99.99%", label: "Uptime target" },
+      { value: "50%", label: "Less incident time" },
+      { value: "0", label: "Roadmap freeze" },
+    ],
+    solutions: [
+      { name: "Incremental Refactor", icon: "Workflow", desc: "Pay debt while you ship" },
+      { name: "Scale Architecture", icon: "Boxes", desc: "Ahead of the growth curve" },
+      { name: "Data Scaling", icon: "Database", desc: "Sharding, caching, read paths" },
+      { name: "Observability", icon: "Activity", desc: "Find and fix fast" },
+      { name: "Developer Platform", icon: "Terminal", desc: "DX that speeds the team up" },
+      { name: "Cost Control", icon: "Coins", desc: "Efficiency at new scale" },
+    ],
+    architecture: ["Client", "API Gateway", "Service Mesh", "Core Services", "Event Bus", "Data / Cache", "Observability"],
+    tech: ["TypeScript", "Go", "Kubernetes", "Kafka", "PostgreSQL", "Redis", "Terraform", "Datadog", "AWS"],
+    security: ["SOC 2 aligned", "Zero-trust access", "SSO & MFA", "Secrets management", "Audit logging", "Encryption", "DR & backups"],
+    related: ["startups", "enterprise", "e-commerce"],
+  },
+  "fortune-500": {
+    headline: "Enterprise scale, governance and integration, vendor-grade.",
+    statLine: "Delivery that stands up to audit",
+    stats: [
+      { value: "99.99%", label: "SLA availability" },
+      { value: "100%", label: "Audit-ready" },
+      { value: "1000s", label: "Systems integrated" },
+      { value: "24/7", label: "Enterprise support" },
+    ],
+    solutions: [
+      { name: "Enterprise Integration", icon: "Network", desc: "ERP, CRM and bespoke systems" },
+      { name: "Governance & SLAs", icon: "FileCheck", desc: "Vendor-grade process" },
+      { name: "Platform Engineering", icon: "Server", desc: "Golden paths for teams" },
+      { name: "Data Platform", icon: "Database", desc: "Unified, governed data" },
+      { name: "Security & IAM", icon: "ShieldCheck", desc: "Enterprise identity and access" },
+      { name: "Modernisation", icon: "Workflow", desc: "Legacy to cloud, safely" },
+    ],
+    architecture: ["Client", "API Gateway", "IAM / SSO", "Integration Layer", "Core Platform", "Data Platform", "Governance & Audit"],
+    tech: ["Java", "TypeScript", "Kubernetes", "Kafka", "Oracle", "PostgreSQL", "Terraform", "Azure", "Datadog"],
+    security: ["SOC 2 · ISO 27001", "Zero-trust architecture", "Enterprise SSO & MFA", "Immutable audit logs", "Encryption & KMS", "SLA-backed", "DR & BCP"],
+    related: ["enterprise", "fintech", "manufacturing"],
+  },
+};
