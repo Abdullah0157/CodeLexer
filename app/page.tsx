@@ -4,7 +4,6 @@ import { Capabilities } from "@/components/sections/Capabilities";
 import { Technologies } from "@/components/sections/Technologies";
 import { ProcessJourney } from "@/components/sections/ProcessJourney";
 import { SelectedWork } from "@/components/sections/SelectedWork";
-import { Testimonials } from "@/components/sections/Testimonials";
 import { Industries } from "@/components/sections/Industries";
 import { Difference } from "@/components/sections/Difference";
 import { GlobalReach } from "@/components/sections/GlobalReach";
@@ -48,7 +47,6 @@ export default function Home() {
       <Technologies />
       <ProcessJourney />
       <SelectedWork />
-      <Testimonials />
       <Industries />
       <Difference />
       <GlobalReach />

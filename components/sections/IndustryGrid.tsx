@@ -10,7 +10,7 @@ import { industryTiles, type IndustryTile } from "@/content/industriesGrid";
 
 // The section is a fixed-dark premium surface (matches the reference),
 // so pin the palette to dark regardless of the site theme.
-const darkScope = {
+export const industryDarkScope = {
   "--bg": "#08090C", "--bg-1": "#0C0E13", "--bg-2": "#12151B", "--bg-3": "#171B23",
   "--ink": "#EEF1F6", "--ink-2": "#A7B0BF", "--ink-3": "#838C9C",
   "--line": "rgba(255,255,255,.08)", "--line-2": "rgba(255,255,255,.14)",
@@ -18,7 +18,7 @@ const darkScope = {
   color: "#EEF1F6",
 } as CSSProperties;
 
-function Tile({ t, i }: { t: IndustryTile; i: number }) {
+export function IndustryTileCard({ t, i }: { t: IndustryTile; i: number }) {
   const ref = useRef<HTMLElement>(null);
   const raf = useRef(0);
   const router = useRouter();
@@ -118,14 +118,14 @@ function Tile({ t, i }: { t: IndustryTile; i: number }) {
 /** IndustryGrid, 12 glass tiles, dark premium, violet neon (matches the deck). */
 export function IndustryGrid() {
   return (
-    <section className="relative overflow-hidden py-[clamp(48px,8vh,96px)]" style={darkScope}>
+    <section className="relative overflow-hidden py-[clamp(48px,8vh,96px)]" style={industryDarkScope}>
       <IndustryArtDefs />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10"
         style={{ background: "radial-gradient(90vw 70vh at 50% 0%, #121327, #08090C 70%)" }} />
       <Container>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {industryTiles.map((t, i) => (
-            <Tile key={t.slug} t={t} i={i} />
+            <IndustryTileCard key={t.slug} t={t} i={i} />
           ))}
         </div>
       </Container>

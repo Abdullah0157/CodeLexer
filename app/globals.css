@@ -363,6 +363,14 @@
   .nav-underglow { animation: none; }
 }
 
+/* Pulsing anchor for footprint markers */
+.ping-dot { animation: ping-dot 2.4s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes ping-dot {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 10px transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .ping-dot { animation: none; } }
+
 /* Global-section glass country cards */
 .geo-card {
   transform: perspective(720px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));

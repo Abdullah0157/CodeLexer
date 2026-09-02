@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
-import { PageHero } from "@/components/layout/PageHero";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
 import { CTABand } from "@/components/sections/CTABand";
 import { markets, site } from "@/content/site";
+import { IndustryStats } from "@/components/industries/IndustrySections";
+import { AboutHero, PrincipleGrid, StandardsRow, FootprintGrid } from "@/components/company/AboutSections";
 
 export const metadata: Metadata = {
   title: "About, Engineers with taste, not a vendor",
@@ -13,16 +14,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/company/about" },
 };
 
-const principles = [
-  { t: "Resolve, don't guess", d: "We turn ambiguous ambition into precise, agreed specifications before anyone writes code, the lexer in our name, made into method." },
-  { t: "Senior-only teams", d: "You work with engineers who've shipped at scale. No juniors billed as experts, no learning on your budget." },
-  { t: "Architecture in the open", d: "You see the system's design, trade-offs and risks up front. No black boxes, no surprises at delivery." },
-  { t: "Specificity over adjectives", d: "Named technologies, real numbers, measured outcomes. Competence is shown, not claimed." },
-  { t: "Security is assumed", d: "We build as if the breach already happened. Compliance is a baseline, not a feature request." },
-  { t: "Boring in production", d: "The highest compliment our software can earn is that you stop thinking about it. Reliability is the deliverable." },
-];
-
 const standards = ["SOC 2-aligned", "ISO 27001 practices", "GDPR", "HIPAA-aware", "PCI-DSS", "WCAG AA+ / 508"];
+
+// Company scale. Numbers are capabilities / footprint, editable to real figures.
+const aboutStats = [
+  { value: "5,000+", label: "Projects delivered" },
+  { value: "10", label: "Global markets" },
+  { value: "10", label: "Engineering disciplines" },
+  { value: "99.99%", label: "Uptime we engineer to" },
+];
 
 export default function AboutPage() {
   const jsonLd = {
@@ -42,11 +42,10 @@ export default function AboutPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <PageHero
-        eyebrow="About CodeLexer"
-        title={<>Engineers with taste. <span className="grad-ink">Not a vendor.</span></>}
-        lede="We're an elite software engineering company. We take on the problems other teams call impossible, and ship them like they were inevitable."
-      />
+      <AboutHero />
+
+      {/* Numbers band */}
+      <IndustryStats stats={aboutStats} />
 
       {/* Origin / thesis */}
       <section className="border-t border-line py-[clamp(48px,8vh,88px)]">
@@ -80,17 +79,7 @@ export default function AboutPage() {
           <Reveal>
             <SectionHeader index="02" eyebrow="How we work" title="Six principles we don't compromise." />
           </Reveal>
-          <div className="mt-8 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-            {principles.map((p, i) => (
-              <Reveal key={p.t} delay={(i % 3) * 60}>
-                <div className="h-full rounded-[var(--r-lg)] border border-line bg-surface p-[22px]">
-                  <span className="font-mono text-[0.72rem] text-accent">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="mt-2 text-[length:var(--step-1)] font-semibold">{p.t}</h3>
-                  <p className="mt-2 text-[0.9rem] text-ink-2">{p.d}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
+          <PrincipleGrid />
         </Container>
       </section>
 
@@ -100,14 +89,8 @@ export default function AboutPage() {
           <Reveal>
             <SectionHeader index="03" eyebrow="Standards" title="The bar enterprise and government require." />
           </Reveal>
-          <Reveal className="mt-8">
-            <div className="flex flex-wrap gap-2.5">
-              {standards.map((s) => (
-                <span key={s} className="rounded-full border border-line bg-surface px-4 py-2 font-mono text-[0.8rem] text-ink-2">
-                  {s}
-                </span>
-              ))}
-            </div>
+          <Reveal>
+            <StandardsRow standards={standards} />
             <p className="mt-4 max-w-[60ch] font-mono text-[0.72rem] text-ink-3">
               Standards we engineer to; specific certifications are scoped per engagement.
             </p>
@@ -121,15 +104,8 @@ export default function AboutPage() {
           <Reveal>
             <SectionHeader index="04" eyebrow="Footprint" title="Ten markets. One standard everywhere." />
           </Reveal>
-          <Reveal className="mt-8">
-            <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--r-lg)] border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
-              {markets.map((m) => (
-                <li key={m} className="flex items-center gap-2.5 bg-surface px-4 py-5 text-[0.9rem] text-ink-2">
-                  <span className="h-1.5 w-1.5 flex-none rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
-                  {m}
-                </li>
-              ))}
-            </ul>
+          <Reveal>
+            <FootprintGrid markets={markets} />
           </Reveal>
         </Container>
       </section>

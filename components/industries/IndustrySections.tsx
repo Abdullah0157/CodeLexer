@@ -112,13 +112,14 @@ function CountUp({ value }: { value: string }) {
     const [, prefix, numStr, suffix] = m;
     const target = parseFloat(numStr.replace(/,/g, ""));
     const decimals = numStr.split(".")[1]?.length ?? 0;
-    const dur = 1100;
+    const dur = 60000; // count up over a full minute; linear so it climbs steadily
     const t0 = performance.now();
     let raf = 0;
     const tick = (t: number) => {
       const p = Math.min((t - t0) / dur, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setDisp(`${prefix}${(target * eased).toFixed(decimals)}${suffix}`);
+      const cur = target * p;
+      const shown = decimals === 0 ? Math.round(cur).toLocaleString("en-US") : cur.toFixed(decimals);
+      setDisp(`${prefix}${shown}${suffix}`);
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

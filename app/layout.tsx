@@ -8,12 +8,16 @@ import { Loader } from "@/components/nav/Loader";
 import { CommandPalette } from "@/components/nav/CommandPalette";
 import { ScrollProgress } from "@/components/nav/ScrollProgress";
 import { LexAgent } from "@/components/agent/LexAgent";
+import { ReviewPopup } from "@/components/reviews/ReviewPopup";
 import { ParticleField } from "@/components/fx/ParticleField";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
+  // The browser tab shows the bare brand name. The longer descriptive line
+  // lives on in openGraph/twitter below, where link previews and search
+  // results can still use it.
   title: {
-    default: "CodeLexer, Elite Software Engineering Company",
+    default: "CodeLexer",
     template: "%s | CodeLexer",
   },
   description: site.description,
@@ -72,6 +76,7 @@ export default function RootLayout({
           </main>
           <Footer />
           <CommandPalette />
+          <ReviewPopup />
           <LexAgent />
         </MotionProvider>
       </body>

@@ -16,6 +16,26 @@ const QUICK = [
   "Modernise a legacy system",
 ];
 
+/**
+ * Split a reply into speak-friendly chunks so the first sentence can start
+ * playing while the rest are still being synthesised. The first chunk is a
+ * single sentence (fast to generate); tiny fragments merge into the previous.
+ */
+function chunkForSpeech(text: string): string[] {
+  const parts = text.match(/[^.!?…]+[.!?…]+|\S[^.!?…]*$/g) || [text];
+  const out: string[] = [];
+  for (const raw of parts) {
+    const s = raw.trim();
+    if (!s) continue;
+    if (out.length > 0 && out[out.length - 1].length < 36) {
+      out[out.length - 1] = `${out[out.length - 1]} ${s}`;
+    } else {
+      out.push(s);
+    }
+  }
+  return out.length ? out : [text];
+}
+
 // Pin the overlay to a dark palette so it reads in either site theme.
 const darkScope = {
   "--bg": "#08090C", "--bg-1": "#0C0E13", "--bg-2": "#12151B", "--bg-3": "#171B23",
@@ -44,6 +64,7 @@ export function LexAgent() {
   const markRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef(0);
   const acRef = useRef<AudioContext | null>(null);
+  const speakSeqRef = useRef(0);
   const [pulse, setPulse] = useState(false);
 
   useEffect(() => {
@@ -57,6 +78,7 @@ export function LexAgent() {
   }, [messages, open]);
 
   const stopSpeaking = useCallback(() => {
+    speakSeqRef.current++; // invalidate any in-flight sentence queue
     if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
     cancelAnimationFrame(rafRef.current);
     markRef.current?.style.setProperty("--amp", "0");
@@ -98,90 +120,109 @@ export function LexAgent() {
     window.speechSynthesis.speak(u);
   }, []);
 
-  // Speak with a human voice engine (server TTS), falling back to the browser voice.
+  // Fetch one chunk of speech. Returns an object URL, or null (and flips to
+  // the browser voice) when no server voice provider is available.
+  const fetchTts = useCallback(async (text: string): Promise<string | null> => {
+    try {
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const ct = res.headers.get("content-type") || "";
+      if (res.ok && ct.includes("audio")) return URL.createObjectURL(await res.blob());
+      ttsModeRef.current = "browser"; // 503, no provider
+      return null;
+    } catch {
+      ttsModeRef.current = "browser";
+      return null;
+    }
+  }, []);
+
+  // Play one audio URL, driving the mark from its amplitude. Resolves true if
+  // it actually played, false if autoplay was blocked (→ browser fallback).
+  const playUrl = useCallback((url: string, seq: number) => new Promise<boolean>((resolve) => {
+    if (seq !== speakSeqRef.current || !voiceOnRef.current) { URL.revokeObjectURL(url); resolve(true); return; }
+    const a = new Audio(url);
+    audioRef.current = a;
+    let analyser: AnalyserNode | null = null;
+    let data: Uint8Array<ArrayBuffer> | null = null;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const AC = (window.AudioContext || (window as any).webkitAudioContext) as typeof AudioContext;
+      const ctx = new AC();
+      acRef.current = ctx;
+      const srcNode = ctx.createMediaElementSource(a);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      srcNode.connect(analyser);
+      analyser.connect(ctx.destination);
+      data = new Uint8Array(new ArrayBuffer(analyser.fftSize));
+    } catch { analyser = null; }
+    const tick = () => {
+      if (analyser && data) {
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
+        markRef.current?.style.setProperty("--amp", String(Math.min(1, Math.sqrt(sum / data.length) * 3.4)));
+      }
+      if (audioRef.current === a && !a.paused && !a.ended) rafRef.current = requestAnimationFrame(tick);
+      else markRef.current?.style.setProperty("--amp", "0");
+    };
+    const cleanup = () => {
+      cancelAnimationFrame(rafRef.current);
+      markRef.current?.style.setProperty("--amp", "0");
+      try { acRef.current?.close(); } catch {}
+      acRef.current = null;
+      URL.revokeObjectURL(url);
+      if (audioRef.current === a) audioRef.current = null;
+    };
+    a.onplay = () => {
+      setPhase("speaking");
+      acRef.current?.resume?.();
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    a.onended = () => { cleanup(); resolve(true); };
+    a.onerror = () => { cleanup(); resolve(true); };
+    a.play().catch(() => { cleanup(); resolve(false); });
+  }), []);
+
+  // Speak with a human voice engine (server TTS), sentence by sentence so the
+  // first words are heard fast, falling back to the browser voice.
   const speak = useCallback(async (text: string) => {
     if (!voiceOnRef.current) return;
     const clean = text.replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim();
     if (!clean) return;
     stopSpeaking();
+    const seq = speakSeqRef.current;
     if (ttsModeRef.current === "auto") {
-      let url: string | null = null;
-      try {
-        const res = await fetch("/api/tts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean }),
-        });
-        const ct = res.headers.get("content-type") || "";
-        if (res.ok && ct.includes("audio")) {
-          const blob = await res.blob();
-          if (!voiceOnRef.current) return;
-          url = URL.createObjectURL(blob);
-        } else {
-          // no provider configured (503) → use the browser voice from now on
-          ttsModeRef.current = "browser";
+      const chunks = chunkForSpeech(clean);
+      // Pipeline: fetch the next 1-2 chunks while the current one plays.
+      const pending: (Promise<string | null> | undefined)[] = [];
+      const prefetch = (i: number) => { if (i >= 0 && i < chunks.length && !pending[i]) pending[i] = fetchTts(chunks[i]); };
+      prefetch(0); prefetch(1);
+      let anyPlayed = false;
+      for (let i = 0; i < chunks.length; i++) {
+        if (seq !== speakSeqRef.current || !voiceOnRef.current) return;
+        const url = await (pending[i] as Promise<string | null>);
+        prefetch(i + 1); prefetch(i + 2);
+        if (!url) {
+          if ((ttsModeRef.current as string) === "browser" && !anyPlayed) break; // no provider → browser voice
+          continue;
         }
-      } catch {
-        ttsModeRef.current = "browser";
+        if (seq !== speakSeqRef.current || !voiceOnRef.current) { URL.revokeObjectURL(url); return; }
+        const played = await playUrl(url, seq);
+        if (!played && !anyPlayed) break; // autoplay blocked on first chunk → browser voice
+        anyPlayed = true;
       }
-      if (url) {
-        const a = new Audio(url);
-        audioRef.current = a;
-        // Drive the mark from the real voice amplitude.
-        let analyser: AnalyserNode | null = null;
-        let data: Uint8Array<ArrayBuffer> | null = null;
-        try {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const AC = (window.AudioContext || (window as any).webkitAudioContext) as typeof AudioContext;
-          const ctx = new AC();
-          acRef.current = ctx;
-          const srcNode = ctx.createMediaElementSource(a);
-          analyser = ctx.createAnalyser();
-          analyser.fftSize = 256;
-          srcNode.connect(analyser);
-          analyser.connect(ctx.destination);
-          data = new Uint8Array(new ArrayBuffer(analyser.fftSize));
-        } catch {
-          analyser = null;
-        }
-        const tick = () => {
-          if (analyser && data) {
-            analyser.getByteTimeDomainData(data);
-            let sum = 0;
-            for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
-            markRef.current?.style.setProperty("--amp", String(Math.min(1, Math.sqrt(sum / data.length) * 3.4)));
-          }
-          if (audioRef.current === a && !a.paused && !a.ended) rafRef.current = requestAnimationFrame(tick);
-          else markRef.current?.style.setProperty("--amp", "0");
-        };
-        a.onplay = () => {
-          setPhase("speaking");
-          acRef.current?.resume?.();
-          cancelAnimationFrame(rafRef.current);
-          rafRef.current = requestAnimationFrame(tick);
-        };
-        a.onended = () => {
-          cancelAnimationFrame(rafRef.current);
-          markRef.current?.style.setProperty("--amp", "0");
-          try { acRef.current?.close(); } catch {}
-          acRef.current = null;
-          URL.revokeObjectURL(url);
-          if (audioRef.current === a) audioRef.current = null;
-          setPhase((p) => (p === "speaking" ? "idle" : p));
-        };
-        try {
-          await a.play();
-          return;
-        } catch {
-          // autoplay blocked this once, keep the human voice for next time.
-          cancelAnimationFrame(rafRef.current);
-          URL.revokeObjectURL(url);
-          audioRef.current = null;
-        }
+      if (anyPlayed) {
+        if (seq === speakSeqRef.current) setPhase((p) => (p === "speaking" ? "idle" : p));
+        return;
       }
     }
     browserSpeak(clean);
-  }, [stopSpeaking, browserSpeak]);
+  }, [stopSpeaking, browserSpeak, fetchTts, playUrl]);
 
   const send = useCallback(async (text: string) => {
     const content = text.trim();
